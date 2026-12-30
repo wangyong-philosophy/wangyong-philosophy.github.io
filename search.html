@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>站内检索 · 核验学文库</title>
+<meta name="description" content="核验学文库站内检索：按关键词查找篇目与段落，结果附出处。">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f7f5f0;--bg2:#efece3;--ink:#1c2a38;--ink-soft:#5a6672;--accent:#1a3a5c;--line:#d8d3c6;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);color-scheme:light;}
+body{background:var(--bg);color:var(--ink);font-family:"Songti SC","Noto Serif CJK SC",serif;line-height:1.9;font-size:17px;letter-spacing:.015em;}
+.wrap{padding-left:22px;padding-right:22px;max-width:760px;margin:0 auto;}
+.sans{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;}
+header.cover{padding:56px 0 30px;}
+.kicker{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:13px;letter-spacing:.35em;color:var(--ink-soft);}
+h1.mega{font-size:44px;line-height:1.15;letter-spacing:.08em;margin:14px 0 6px;font-weight:700;}
+.rule{border:none;border-top:1px solid var(--line);margin:30px 0;}
+.searchbox{display:flex;gap:10px;margin:22px 0 8px;}
+.searchbox input{flex:1;font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);}
+.searchbox input:focus{outline:none;border-color:var(--accent);}
+.searchbox button{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:15px;padding:0 22px;border:none;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer;}
+.hint{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:13px;color:var(--ink-soft);}
+.result{padding:16px 0;border-bottom:1px solid var(--line);}
+.result .rt{font-size:18px;}
+.result .rt a{color:var(--accent);text-decoration:none;}
+.result .rt a:hover{text-decoration:underline;}
+.result .rs{font-size:15px;color:var(--ink);margin-top:6px;text-align:justify;}
+.result .rs mark{background:#e8e0c8;padding:0 2px;}
+.result .rm{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--ink-soft);margin-top:4px;}
+.crumb{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--ink-soft);padding-top:18px;}
+footer{padding:26px 0 40px;}
+.license{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:13.5px;color:var(--ink-soft);}
+</style>
+</head>
+<body>
+<div class="crumb wrap"><a href="index.html">首页</a> / 站内检索</div>
+<header class="cover wrap">
+  <div class="kicker">核验学文库</div>
+  <h1 class="mega">站内检索</h1>
+  <p class="lede sans" style="font-size:15px;color:var(--ink-soft);">按关键词查找篇目与段落，结果附出处，点击篇名打开原文。</p>
+  <div class="searchbox">
+    <input id="q" type="search" placeholder="输入关键词，如：核验权、判准、三问" aria-label="检索关键词">
+    <button id="go">检索</button>
+  </div>
+  <p class="hint" id="stat"></p>
+</header>
+<main class="wrap" id="out"></main>
+<footer class="wrap"><p class="license">© 王咏 · CC BY 4.0 · <a href="index.html">返回总目</a></p></footer>
+<script src="search-index.js"></script>
+<script>
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function run(){
+  var q=document.getElementById("q").value.trim();
+  var out=document.getElementById("out"), stat=document.getElementById("stat");
+  out.innerHTML=""; 
+  if(!q){stat.textContent="输入关键词后检索。";return;}
+  var hits=[];
+  for(var i=0;i<DATA.length;i++){
+    var e=DATA[i], idx=e.x.indexOf(q), tidx=e.t.indexOf(q);
+    if(tidx>=0||idx>=0){hits.push({e:e,idx:idx});}
+  }
+  stat.textContent="共 "+hits.length+" 篇命中「"+q+"」。";
+  if(!hits.length){out.innerHTML='<p class="hint" style="padding:20px 0;">没有命中。换一个关键词试试，比如「核验权」「判准」「文明」。</p>';return;}
+  hits.sort(function(a,b){return (b.e.t.indexOf(q)>=0?1:0)-(a.e.t.indexOf(q)>=0?1:0);});
+  var html="";
+  for(var j=0;j<hits.length;j++){
+    var e=hits[j].e, idx=hits[j].idx, snip;
+    if(idx<0){snip=e.x.slice(0,120);}
+    else{var s=Math.max(0,idx-60);snip=(s>0?"……":"")+e.x.slice(s,idx+q.length+90)+"……";}
+    snip=esc(snip).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"),"<mark>"+esc(q)+"</mark>");
+    html+='<div class="result"><div class="rt"><a href="'+e.u+'">'+esc(e.t)+'</a></div><div class="rs">'+snip+'</div><div class="rm">出处：'+esc(e.u)+'</div></div>';
+  }
+  out.innerHTML=html;
+}
+document.getElementById("go").addEventListener("click",run);
+document.getElementById("q").addEventListener("keydown",function(ev){if(ev.key==="Enter")run();});
+var qp=new URLSearchParams(location.search).get("q");
+if(qp){document.getElementById("q").value=qp;run();}
+</script>
+</body>
+</html>

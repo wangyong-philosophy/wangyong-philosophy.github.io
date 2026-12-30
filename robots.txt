@@ -1,0 +1,23 @@
+# 王咏学术主页 —— 欢迎搜索引擎与 AI 爬虫抓取
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://wangyong-philosophy.github.io/sitemap.xml
