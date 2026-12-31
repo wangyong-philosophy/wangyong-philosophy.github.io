@@ -29,6 +29,7 @@ h1.mega{font-size:44px;line-height:1.15;letter-spacing:.08em;margin:14px 0 6px;f
 .result .rs{font-size:15px;color:var(--ink);margin-top:6px;text-align:justify;}
 .result .rs mark{background:#e8e0c8;padding:0 2px;}
 .result .rm{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--ink-soft);margin-top:4px;}
+.tbadge{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:11px;background:var(--accent);color:#fff;padding:1px 7px;border-radius:3px;margin-right:6px;}
 .crumb{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:12.5px;color:var(--ink-soft);padding-top:18px;}
 footer{padding:26px 0 40px;}
 .license{font-family:"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:13.5px;color:var(--ink-soft);}
@@ -59,18 +60,24 @@ function run(){
   var hits=[];
   for(var i=0;i<DATA.length;i++){
     var e=DATA[i], idx=e.x.indexOf(q), tidx=e.t.indexOf(q);
-    if(tidx>=0||idx>=0){hits.push({e:e,idx:idx});}
+    if(tidx>=0||idx>=0){hits.push({e:e,idx:idx,i:i});}
   }
   stat.textContent="共 "+hits.length+" 篇命中「"+q+"」。";
   if(!hits.length){out.innerHTML='<p class="hint" style="padding:20px 0;">没有命中。换一个关键词试试，比如「核验权」「判准」「文明」。</p>';return;}
-  hits.sort(function(a,b){return (b.e.t.indexOf(q)>=0?1:0)-(a.e.t.indexOf(q)>=0?1:0);});
+  hits.sort(function(a,b){
+    var wa=a.e.w||0, wb=b.e.w||0;
+    if(wb!==wa) return wb-wa;
+    var ta=a.e.t.indexOf(q)>=0?1:0, tb=b.e.t.indexOf(q)>=0?1:0;
+    if(tb!==ta) return tb-ta;
+    return a.i-b.i;
+  });
   var html="";
   for(var j=0;j<hits.length;j++){
     var e=hits[j].e, idx=hits[j].idx, snip;
     if(idx<0){snip=e.x.slice(0,120);}
     else{var s=Math.max(0,idx-60);snip=(s>0?"……":"")+e.x.slice(s,idx+q.length+90)+"……";}
     snip=esc(snip).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"),"<mark>"+esc(q)+"</mark>");
-    html+='<div class="result"><div class="rt"><a href="'+e.u+'">'+esc(e.t)+'</a></div><div class="rs">'+snip+'</div><div class="rm">出处：'+esc(e.u)+'</div></div>';
+    html+='<div class="result"><div class="rt"><a href="'+e.u+'">'+esc(e.t)+'</a></div><div class="rs">'+snip+'</div><div class="rm">'+(e.k==="term"?'<span class="tbadge">术语释义</span>':(e.k==="author"?'<span class="tbadge">作者简介</span>':''))+'出处：'+esc(e.u)+'</div></div>';
   }
   out.innerHTML=html;
 }
